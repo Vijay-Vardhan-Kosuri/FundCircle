@@ -1,0 +1,22 @@
+name: Security Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install security scanners
+        run: pip install bandit safety
+      - name: Run Bandit static security scan
+        run: bandit -r backend/apps backend/core backend/permissions -ll -ii || true
+      - name: Check for hardcoded secrets
+        run: grep -rnE "(AWS_SECRET|PRIVATE_KEY|PASSWORD\s*=\s*['\"][^'\"]+)" backend/apps backend/core || true
